@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>SwiftTrack — Live Delivery Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-icon">↗</span><span>swift<span>track</span></span></a>
+      <div class="side-profile">
+        <div class="profile-avatar">S</div>
+        <div><strong>SwiftTrack</strong><small>Delivery control centre</small></div>
+        <i class="online-dot"></i>
+      </div>
+      <div class="side-caption">WORKSPACE</div>
+      <button class="nav-item active" data-target="overview"><span class="nav-icon">⌂</span> Overview</button>
+      <button class="nav-item" data-target="tracking"><span class="nav-icon">◎</span> Live tracking</button>
+      <button class="nav-item" data-target="rider"><span class="nav-icon">➤</span> Rider GPS</button>
+      <div class="sidebar-bottom">
+        <div class="support-box"><span class="support-spark">✦</span><strong>Always in the loop.</strong><p>Share a delivery code to follow a parcel while it's on the move.</p></div>
+        <div class="sidebar-foot"><span class="foot-dot"></span> GPS sharing is controlled by the rider</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-icon">↗</span><b>swift<span>track</span></b></div>
+        <div class="breadcrumb">WORKSPACE <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="top-actions"><span class="secure-pill"><i></i> Connection ready</span><div class="top-avatar">S</div></div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-content">
+          <div class="hero-kicker"><span class="kicker-dot"></span> YOUR DELIVERY, IN MOTION</div>
+          <h1>Every parcel has<br><em>a story to tell.</em></h1>
+          <p>Stay close to every delivery. Share a rider's location or follow a parcel live, all from one simple dashboard.</p>
+          <div class="hero-actions"><button class="primary-btn" data-scroll="tracking">Track a delivery <span>↗</span></button><button class="ghost-btn" data-scroll="rider">Share rider GPS</button></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="glow-ring ring-a"></div><div class="glow-ring ring-b"></div>
+          <div class="floating-chip chip-top"><span class="chip-pulse"></span> LIVE LOCATION</div>
+          <div class="route-orbit"></div>
+          <div class="hero-pin"><span>↗</span></div>
+          <div class="hero-package"><div class="package-tape"></div><span>ST</span></div>
+          <div class="floating-chip chip-bottom"><span class="mini-check">✓</span> DELIVERY ON TRACK</div>
+          <div class="tiny-star star-a">✦</div><div class="tiny-star star-b">✧</div>
+        </div>
+        <div class="hero-bottom"><span>01 <i></i> TRACK SMARTER</span><span>BUILT FOR THE JOURNEY</span></div>
+      </section>
+
+      <section class="quick-stats">
+        <article class="stat-card"><div class="stat-icon orange">◎</div><div><small>TRACKING MODE</small><strong>Live GPS</strong><span>Map updates as location arrives</span></div></article>
+        <article class="stat-card"><div class="stat-icon violet">⌖</div><div><small>YOUR DASHBOARD</small><strong>One browser</strong><span>Rider and customer tools together</span></div></article>
+        <article class="stat-card"><div class="stat-icon green">◷</div><div><small>LOCATION CONTROL</small><strong>On your terms</strong><span>Rider can stop sharing anytime</span></div></article>
+      </section>
+
+      <section class="work-grid" id="tracking">
+        <div class="panel tracking-panel">
+          <div class="panel-heading"><div><div class="section-kicker">CUSTOMER VIEW</div><h2>Track your delivery</h2><p>Enter the private code shared by the rider.</p></div><span class="panel-symbol">⌕</span></div>
+          <form id="trackForm" class="track-form">
+            <label for="trackingCode">DELIVERY TRACKING CODE</label>
+            <div class="input-row"><span class="input-icon">⌕</span><input id="trackingCode" maxlength="12" placeholder="e.g. 9BA767620658" autocomplete="off"><button type="submit" class="primary-btn">Find rider <span>→</span></button></div>
+          </form>
+          <div class="connection-line"><span class="connection-dot" id="connectionDot"></span><span id="trackingStatus">Waiting for a tracking code</span></div>
+          <div class="map-wrap"><div id="liveMap"></div><div class="map-overlay-label"><span class="map-live-dot"></span> LIVE MAP <small>OpenStreetMap</small></div><div class="map-zoom-hint">Use + / − to zoom</div></div>
+          <div class="map-footer"><div class="map-key"><span class="key-dot rider-key"></span> Rider location <span class="key-dot destination-key"></span> Your destination*</div><span>*Destination is not set in this demo</span></div>
+        </div>
+
+        <div class="right-column">
+          <div class="panel status-panel">
+            <div class="section-kicker">DELIVERY SNAPSHOT</div><div class="status-title-row"><h2>Journey status</h2><span class="status-badge" id="deliveryBadge">Not connected</span></div>
+            <div class="status-empty" id="statusEmpty"><div class="empty-icon">⌖</div><strong>Your delivery will appear here</strong><p>Enter a rider's code to see the latest location and update time.</p></div>
+            <div class="location-details" id="locationDetails" hidden><div class="detail-row"><span>Current coordinates</span><strong id="coordinates">—</strong></div><div class="detail-row"><span>Last update</span><strong id="lastUpdate">—</strong></div><div class="detail-row"><span>GPS accuracy</span><strong id="gpsAccuracy">—</strong></div><div class="detail-row"><span>Tracking code</span><strong id="activeCode">—</strong></div></div>
+          </div>
+          <div class="tip-card"><div class="tip-icon">✦</div><div><strong>A little tracking tip</strong><p>The rider needs to keep GPS sharing on. For a real delivery, open SwiftTrack on the rider's phone and the customer's device.</p></div></div>
+        </div>
+      </section>
+
+      <section class="rider-section" id="rider">
+        <div class="rider-heading"><div><div class="section-kicker">RIDER TOOLS</div><h2>Share your location</h2><p>Start sharing only while carrying this delivery. Your browser will ask for location permission.</p></div><div class="rider-badge"><span></span> RIDER MODE</div></div>
+        <div class="rider-grid">
+          <div class="panel rider-control">
+            <div class="rider-control-top"><div class="rider-big-icon">➤</div><div><strong>GPS sharing control</strong><small>Your location is private to people with your code.</small></div></div>
+            <label for="deliveryReference">DELIVERY REFERENCE <span>(optional)</span></label>
+            <input id="deliveryReference" class="full-input" maxlength="30" placeholder="e.g. STX1005">
+            <div class="rider-buttons"><button class="primary-btn start-btn" id="startGps">Start GPS sharing <span>↗</span></button><button class="stop-btn" id="stopGps" disabled>Stop sharing</button></div>
+            <div class="gps-feedback" id="gpsStatus"><span class="feedback-dot"></span> GPS is currently off.</div>
+            <div class="privacy-note">⌑ Your location is shared only while you actively keep sharing turned on.</div>
+          </div>
+          <div class="panel share-panel">
+            <div class="section-kicker">YOUR PRIVATE SHARE CODE</div><h3>Give your customer<br>the key to your journey.</h3>
+            <p>Once GPS starts, your unique code appears here. The customer enters it in the tracking box above.</p>
+            <div class="code-box" id="shareCode">— — — — — —</div>
+            <div class="share-actions"><button class="copy-btn" id="copyCode" disabled>▣ Copy code</button><span id="shareHint">A code will be generated when you start.</span></div>
+            <div class="share-decoration"><span>✦</span><i></i><span>↗</span></div>
+          </div>
+        </div>
+      </section>
+
+      <footer><a class="footer-brand" href="#"><span class="brand-icon">↗</span> swift<span>track</span></a><span>Simple journeys. Clear updates.</span><span>© 2026 SwiftTrack</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
